@@ -28,11 +28,17 @@ def build_mermaid(diagram_type: str, diagram_data: list) -> str:
         lines.append(f'    classDef child fill:#fff8ee,stroke:#f5a623,color:#1a1a1a')
         lines.append(f'    classDef grandchild fill:#eef6ff,stroke:#3498db,color:#1a1a1a')
 
+        # First pass: define all nodes with labels
         for node in diagram_data:
             nid = node["id"]
             label = node["label"].replace('"', "'")
+            lines.append(f'    {nid}["{label}"]')
+
+        # Second pass: create connections
+        for node in diagram_data:
+            nid = node["id"]
             for child_id in node.get("children", []):
-                lines.append(f'    {nid}["{label}"] --> {child_id}')
+                lines.append(f'    {nid} --> {child_id}')
 
         # Apply styles
         lines.append(f'    class A root')
@@ -50,11 +56,17 @@ def build_mermaid(diagram_type: str, diagram_data: list) -> str:
         lines.append("flowchart LR")
         lines.append(f'    classDef step fill:#f5a623,stroke:#e67e00,color:#1a1a1a,font-weight:bold')
 
+        # First pass: define all nodes with labels
         for node in diagram_data:
             nid = node["id"]
             label = node["label"].replace('"', "'")
+            lines.append(f'    {nid}["{label}"]')
+
+        # Second pass: create connections and apply styles
+        for node in diagram_data:
+            nid = node["id"]
             for child_id in node.get("children", []):
-                lines.append(f'    {nid}["{label}"] --> {child_id}')
+                lines.append(f'    {nid} --> {child_id}')
             lines.append(f'    class {nid} step')
 
     elif diagram_type == "comparison":
@@ -68,11 +80,17 @@ def build_mermaid(diagram_type: str, diagram_data: list) -> str:
         left_id = root["children"][0] if root and len(root.get("children", [])) > 0 else None
         right_id = root["children"][1] if root and len(root.get("children", [])) > 1 else None
 
+        # First pass: define all nodes with labels
         for node in diagram_data:
             nid = node["id"]
             label = node["label"].replace('"', "'")
+            lines.append(f'    {nid}["{label}"]')
+
+        # Second pass: create connections
+        for node in diagram_data:
+            nid = node["id"]
             for child_id in node.get("children", []):
-                lines.append(f'    {nid}["{label}"] --> {child_id}')
+                lines.append(f'    {nid} --> {child_id}')
 
         lines.append(f'    class A root')
         if left_id:
